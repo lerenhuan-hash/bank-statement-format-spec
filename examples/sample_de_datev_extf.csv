@@ -1,0 +1,4 @@
+"EXTF";700;21;"Buchungsstapel";12;20260331120000000;;"SV";"";"";10001;10001;20260101;4;20260301;20260331;"Bank";"";1;0;0;"EUR"
+Umsatz (ohne Soll/Haben-Kz);Soll/Haben-Kennzeichen;WKZ Umsatz;Kurs;Basis-Umsatz;WKZ Basis-Umsatz;Konto;Gegenkonto (ohne BU-Schlüssel);BU-Schlüssel;Belegdatum;Belegfeld 1;Belegfeld 2;Skonto;Buchungstext
+4820,50;S;EUR;;;;4980;1200;;0503;BNK-01;;;Miete Buero Maerz
+9500,00;H;EUR;;;;8400;1200;;1403;BNK-02;;;Kundenzahlung RE-2026-14
