@@ -16,8 +16,9 @@ A clean, zero-dependency Python CLI validator and field-level technical specific
 > - **[`.QBO` / `.OFX` Duplicate `<FITID>` Fixer](https://stmtverify.com/tools/qbo-fitid-fixer)** — Auto-repair colliding `<FITID>` tags & inject `<INTU.BID>` so QuickBooks stops skipping rows
 > - **[SWIFT MT940 (`.sta`) Viewer & Excel CSV](https://stmtverify.com/tools/mt940-to-excel)** — Parse European `.sta`/`.mt940` files, prove exact cent balance & export Excel CSV
 >
-> **Starting from raw bank, credit card, Wise, PayPal, or Revolut PDFs / scans / photos?**
-> Try the zero-retention in-memory converter at **[StatementVerified (stmtverify.com)](https://stmtverify.com/)** — reconciles `Opening + Credits − Debits = Closing` to the exact cent strictly in volatile RAM.
+> **Starting from raw bank, credit card, Wise, PayPal, or Revolut PDFs / scans / photos — or batch travel receipts?**
+> - **[StatementVerified (stmtverify.com)](https://stmtverify.com/)** — Zero-retention volatile-RAM bank & wallet PDF reconciler (`Opening + Credits − Debits = Closing` exact cent proof).
+> - **[ReceiptVerified (stmtverify.com/receipts/)](https://stmtverify.com/receipts/)** — Zero-retention volatile-RAM batch receipt & invoice photo scanner (`Subtotal + Tax + Tip = Total` verified Excel + 4-Up A4 printable attachment PDF).
 
 ---
 
