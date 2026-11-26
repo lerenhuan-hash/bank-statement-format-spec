@@ -9,8 +9,12 @@ A clean, zero-dependency Python CLI validator and field-level technical specific
 - **French Pennylane / FEC Semicolon CSV (`.csv`)** (UTF-8 BOM, `;` delimiter, comma decimals)
 - **Japanese Yayoi (弥生会計) / freee CSV (`.csv`)** (half-width ASCII numerals, `YYYY/MM/DD`)
 
-> **Want to validate a `.qbo`, `.ofx`, `.sta` (MT940), `DATEV`, `Xero`, `FEC`, or `Yayoi` file instantly without installing Python?**
-> Use our **100% Free Browser-Only Accounting File Validator** at **[stmtverify.com/tools/accounting-file-validator](https://stmtverify.com/tools/accounting-file-validator)** — runs entirely inside local browser JavaScript (zero upload, zero signup).
+> **Want to validate, repair, or convert accounting files instantly without installing Python?**
+> Use our **4 100% Free Browser-Only Zero-Upload Tools** (run entirely in local JavaScript — zero server upload, zero signup):
+> - **[Accounting File Validator](https://stmtverify.com/tools/accounting-file-validator)** — Check `.qbo`, `.ofx`, `MT940`, `DATEV`, `Xero`, `FEC` & `Yayoi` errors locally
+> - **[CSV to QuickBooks `.QBO` / `.OFX` Converter](https://stmtverify.com/tools/csv-to-qbo-converter)** — Convert any bank CSV (single Amount or Debit/Credit) with guaranteed unique `<FITID>`s
+> - **[`.QBO` / `.OFX` Duplicate `<FITID>` Fixer](https://stmtverify.com/tools/qbo-fitid-fixer)** — Auto-repair colliding `<FITID>` tags & inject `<INTU.BID>` so QuickBooks stops skipping rows
+> - **[SWIFT MT940 (`.sta`) Viewer & Excel CSV](https://stmtverify.com/tools/mt940-to-excel)** — Parse European `.sta`/`.mt940` files, prove exact cent balance & export Excel CSV
 >
 > **Starting from raw bank, credit card, Wise, PayPal, or Revolut PDFs / scans / photos?**
 > Try the zero-retention in-memory converter at **[StatementVerified (stmtverify.com)](https://stmtverify.com/)** — reconciles `Opening + Credits − Debits = Closing` to the exact cent strictly in volatile RAM.
