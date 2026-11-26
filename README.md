@@ -1,14 +1,19 @@
 # Global Bank Statement Accounting Format Reference & CLI Validator
 
-A clean, zero-dependency Python CLI validator and field-level technical specification covering the **8 trickiest accounting software import formats** across 12 tax regions:
+A clean, zero-dependency Python CLI validator and field-level technical specification covering the **trickiest global accounting software import formats** across 12 tax regions — plus cross-border wallet reconciliation specs (Wise, PayPal, Revolut, Payoneer, Airwallex):
 
 - **QuickBooks Web Connect (`.qbo`) & Standard `.ofx`** (US / Canada / Australia MYOB & Xero)
-- **SWIFT MT940 (`.sta` / `.mt940`)** (Switzerland Bexio / Abacus, Netherlands Exact Online / Moneybird, EU)
-- **German DATEV EXTF (`.csv`)** (SKR03, German comma decimals, `S`/`H` debit-credit flags)
-- **Xero Bank Statement CSV (`.csv`)** (`*Date`, `*Amount`, `DD/MM/YYYY` UK/AU/SG/HK validation)
+- **SWIFT MT940 (`.sta` / `.mt940`)** (Switzerland Bexio / Abacus, Netherlands Exact Online / Moneybird, Belgium, EU)
+- **German DATEV EXTF (`.csv`)** (SKR03, German comma decimals, `S`/`H` Soll/Haben flags)
+- **Xero Bank Statement CSV (`.csv`)** (`*Date`, `*Amount`, `DD/MM/YYYY` UK/AU/NZ/SG/HK validation)
+- **French Pennylane / FEC Semicolon CSV (`.csv`)** (UTF-8 BOM, `;` delimiter, comma decimals)
+- **Japanese Yayoi (弥生会計) / freee CSV (`.csv`)** (half-width ASCII numerals, `YYYY/MM/DD`)
 
-> **Need to convert bank or credit card PDFs / scans directly into these formats without writing parsers?**
-> Try the zero-retention, no-account online converter at **[StatementVerified (stmtverify.com)](https://stmtverify.com/)** — processes PDFs strictly in volatile RAM with cent-exact `Opening + Credits − Debits = Closing` verification.
+> **Want to validate a `.qbo`, `.ofx`, `.sta` (MT940), `DATEV`, `Xero`, `FEC`, or `Yayoi` file instantly without installing Python?**
+> Use our **100% Free Browser-Only Accounting File Validator** at **[stmtverify.com/tools/accounting-file-validator](https://stmtverify.com/tools/accounting-file-validator)** — runs entirely inside local browser JavaScript (zero upload, zero signup).
+>
+> **Starting from raw bank, credit card, Wise, PayPal, or Revolut PDFs / scans / photos?**
+> Try the zero-retention in-memory converter at **[StatementVerified (stmtverify.com)](https://stmtverify.com/)** — reconciles `Opening + Credits − Debits = Closing` to the exact cent strictly in volatile RAM.
 
 ---
 
@@ -16,14 +21,15 @@ A clean, zero-dependency Python CLI validator and field-level technical specific
 
 | Region & Software | Target Format | #1 Import Failure Pitfall | Required Rule |
 | :--- | :--- | :--- | :--- |
-| **US — QuickBooks Online / Desktop** | `.qbo` (Web Connect) | Duplicate transaction collisions or rejected signs | Unique `<FITID>` per transaction; exact `<BALAMT>` & `<TRNAMT>` decimal precision |
+| **US — QuickBooks Online / Desktop** | `.qbo` (Web Connect) | Duplicate `<FITID>` causes silently skipped rows | Unique `<FITID>` per transaction; exact `<BALAMT>` & `<TRNAMT>` decimal precision |
 | **Canada / AU / NZ — Wave, Sage 50, MYOB** | `.ofx` | Date column ambiguity (`MM/DD` vs `DD/MM`) | ISO-style `YYYYMMDD` `<DTPOSTED>` timestamps inside `<STMTTRN>` |
-| **UK / SG / HK — Xero & FreeAgent** | Xero `.csv` | Missing asterisk headers or US date swaps | Exact `*Date` (`DD/MM/YYYY`), `*Amount` (signed decimal), `Payee`, `Description` |
+| **UK / NZ / SG / HK — Xero & FreeAgent** | Xero `.csv` | Missing asterisk headers or US date swaps | Exact `*Date` (`DD/MM/YYYY`), `*Amount` (signed decimal), `Payee`, `Description` |
 | **Germany / Austria — DATEV & Lexoffice** | `DATEV EXTF .csv` | Period decimals broken in German Excel/DATEV | Semicolon `;` delimiter, comma decimals (`4820,50`), explicit `S`/`H` column, SKR03 accounts |
-| **Switzerland — Bexio, Abacus & Crésus** | `SWIFT MT940 (.sta)` | Apostrophe thousands (`CHF 12'450.50`) parsed as text | Strip apostrophes into comma-decimal MT940 `:60F:` / `:61:` / `:62F:` balance tags |
-| **Netherlands — Exact Online & Moneybird** | `SWIFT MT940 (.sta)` | `Af` / `Bij` unsigned columns inverted | Strict `D` (Debit / Af) vs `C` (Credit / Bij) indicators with `:60F:` → `:62F:` cent proof |
+| **Switzerland — Bexio, Abacus & Crésus** | `SWIFT MT940 (.sta)` | Apostrophe thousands (`CHF 12'450.50`) parsed as text | Strip apostrophes into comma-decimal MT940 `:60F:` / `:61:` / `:62F:` cent-exact balance proof |
+| **Netherlands / Belgium — Exact & Moneybird** | `SWIFT MT940 (.sta)` | `Af` / `Bij` unsigned columns inverted | Strict `D` (Debit / Af) vs `C` (Credit / Bij) indicators with `:60F:` → `:62F:` cent proof |
 | **France — Pennylane, Indy & FEC** | Semicolon `.csv` | Broken accents & decimal commas in Excel FR | UTF-8 BOM encoding, `;` separator, `JJ/MM/AAAA`, comma decimal amounts |
-| **Japan — 弥生会計 (Yayoi) & freee** | Accounting `.csv` | Full-width numerals (`１２，４５０`) & Wareki dates | Normalized half-width ASCII integers (`¥`), `YYYY/MM/DD`, UTF-8 BOM / Shift-JIS safe |
+| **Japan — 弥生会計 (Yayoi) & freee** | Accounting `.csv` | Full-width numerals (`１２，４５０`) & Wareki dates | Normalized half-width ASCII integers (`¥`), `YYYY/MM/DD`, UTF-8 BOM safe |
+| **Cross-Border Wallets (Wise, PayPal, Revolut)** | 4-Col Gross / Fee / Net | Net-only import hides deductible processing fees | Split PayPal `Gross + Fee = Net` into separate revenue + fee ledger rows so running balance reconciles to `0.00` |
 
 ---
 
@@ -34,47 +40,49 @@ Requires **Python 3.9+** (standard library only — `pip install` not needed).
 ### Usage
 
 ```bash
-# Auto-detect format (.sta/.mt940, .qbo/.ofx, DATEV EXTF .csv, or Xero .csv)
+# Auto-detect format (.sta/.mt940, .qbo/.ofx, DATEV EXTF, Xero, French FEC, or Yayoi CSV)
 python validate_statement_export.py path/to/export.sta
 
 # Explicitly specify format
-python validate_statement_export.py --format mt940 statement.sta
-python validate_statement_export.py --format ofx bank_import.qbo
-python validate_statement_export.py --format datev EXTF_Buchungsstapel.csv
-python validate_statement_export.py --format xero Xero_BankImport.csv
+python validate_statement_export.py --format mt940 examples/sample_swiss_mt940.sta
+python validate_statement_export.py --format ofx examples/sample_us_quickbooks.qbo
+python validate_statement_export.py --format datev examples/sample_de_datev_extf.csv
+python validate_statement_export.py --format xero examples/sample_uk_xero.csv
+python validate_statement_export.py --format fec examples/sample_fr_fec.csv
+python validate_statement_export.py --format yayoi examples/sample_jp_yayoi.csv
+
+# Run all 10 unit tests
+python test_validator.py
 ```
 
 ### What It Checks
 
-1. **MT940 (`.sta` / `.mt940`)**:
-   - Required SWIFT tags (`:20:`, `:25:`, `:60F:`, `:62F:`)
-   - Exact `Decimal` balance reconciliation: `Opening (:60F:) + Credits (:61: C) − Debits (:61: D) == Closing (:62F:)`
-2. **OFX / QuickBooks `.qbo`**:
-   - Required `<OFX>`, `<STMTTRN>`, `<TRNAMT>`, `<DTPOSTED>`, `<FITID>` blocks
-   - Duplicate `<FITID>` detection (the #1 cause of silently skipped rows in QuickBooks)
-   - Numeric parse validation across all `<TRNAMT>` entries
-3. **DATEV EXTF (`.csv`)**:
-   - Valid `EXTF` metadata header line & semicolon `;` column structure
-   - German comma-decimal syntax & valid `S` / `H` (Soll / Haben) markers on every booking row
-4. **Xero Bank CSV (`.csv`)**:
-   - Mandatory `*Date` and `*Amount` headers
-   - Strict numeric parsing on every `*Amount` cell and non-empty date verification
+1. **MT940 (`.sta` / `.mt940`)**: Required SWIFT tags (`:20:`, `:25:`, `:60F:`, `:62F:`) and exact `Decimal` cent-reconciliation `Opening (:60F:) + Credits (:61: C) − Debits (:61: D) == Closing (:62F:)`.
+2. **OFX / QuickBooks `.qbo`**: `<OFX>`, `<STMTTRN>`, `<TRNAMT>`, `<DTPOSTED>`, `<FITID>`, plus duplicate `<FITID>` collision detection (the #1 cause of silently skipped rows in QuickBooks).
+3. **DATEV EXTF (`.csv`)**: `EXTF` metadata header, semicolon `;` column structure, German comma decimals, and strict `S` / `H` (Soll / Haben) markers.
+4. **Xero Bank CSV (`.csv`)**: Mandatory `*Date` and `*Amount` asterisk headers and numeric validation.
+5. **French FEC / Pennylane CSV (`.csv`)**: Semicolon `;` structure and French comma-decimal compliance.
+6. **Japanese Yayoi / freee CSV (`.csv`)**: Full-width numeral (`０-９`) rejection, `YYYY/MM/DD` dates, and numeric validation.
 
 ---
 
-## Direct Regional PDF-to-Accounting Guides
+## Direct Regional PDF & Cross-Border Wallet Guides
 
-If you start from raw bank PDFs, encrypted statements, or paper scans instead of structured exports:
+If you start from raw bank, credit card, or digital wallet PDFs, encrypted statements, or paper scans:
 
-- **US (Chase, BofA, Wells Fargo, Amex → QuickBooks `.QBO`)**: https://stmtverify.com/
-- **UK (Barclays, HSBC, Lloyds, Monzo → Xero CSV)**: https://stmtverify.com/lp/uk-xero-bank-pdf
-- **Germany (Sparkasse, Volksbank, Commerzbank → DATEV EXTF)**: https://stmtverify.com/lp/sparkasse-pdf-in-datev
+- **Free Browser-Only File Validator (Zero Upload)**: https://stmtverify.com/tools/accounting-file-validator
+- **US (Chase, BofA, Wells Fargo, Amex, US Bank, PNC → QuickBooks `.QBO`)**: https://stmtverify.com/
+- **Cross-Border Wallets — Wise (TransferWise) PDF to Excel & QBO**: https://stmtverify.com/lp/wise-statement-pdf-to-excel
+- **Cross-Border Wallets — PayPal Monthly PDF (Gross/Fee/Net Split)**: https://stmtverify.com/lp/paypal-statement-pdf-to-excel-qbo
+- **Cross-Border Wallets — Revolut / Payoneer / Airwallex**: https://stmtverify.com/lp/revolut-statement-pdf-to-excel-xero
+- **UK (Barclays, HSBC, Lloyds, Monzo, Tide → Xero CSV)**: https://stmtverify.com/lp/uk-xero-bank-pdf
+- **Germany & Austria (Sparkasse, Volksbank, Commerzbank, Erste Bank → DATEV EXTF)**: https://stmtverify.com/lp/sparkasse-pdf-in-datev
 - **Switzerland (UBS, PostFinance, Raiffeisen CHF → Bexio MT940 `.sta`)**: https://stmtverify.com/lp/swiss-bexio-mt940-pdf
-- **Netherlands (ING, Rabobank, ABN AMRO → Exact Online MT940)**: https://stmtverify.com/lp/nl-mt940-exact-bank-pdf
-- **France (Crédit Agricole, BNP, Société Générale → Pennylane / FEC)**: https://stmtverify.com/lp/credit-agricole-pdf-excel
-- **Japan (三菱UFJ, 三井住友, 楽天銀行 → 弥生会計 / freee CSV)**: https://stmtverify.com/lp/yayoi-bank-pdf-csv
+- **Netherlands & Belgium (ING, Rabobank, ABN AMRO, KBC → Exact Online MT940)**: https://stmtverify.com/lp/nl-mt940-exact-bank-pdf
+- **France (Crédit Agricole, BNP, BoursoBank, Shine → Pennylane / FEC)**: https://stmtverify.com/lp/credit-agricole-pdf-excel
+- **Japan (三菱UFJ, 三井住友, 楽天銀行・カード → 弥生会計 / freee CSV)**: https://stmtverify.com/lp/yayoi-bank-pdf-csv
 - **Singapore & Hong Kong (HSBC HK, DBS, OCBC → Audit Excel & Xero)**: https://stmtverify.com/lp/sg-hk-audit-bank-pdf
-- **Full 66-Bank Directory**: https://stmtverify.com/directory
+- **Full 96-Bank & Wallet Directory**: https://stmtverify.com/directory
 
 ## License
 

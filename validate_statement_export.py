@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """
-Zero-Dependency Global Bank Statement Accounting Export Validator.
-Validates SWIFT MT940 (.sta), QuickBooks (.qbo) / OFX (.ofx), German DATEV EXTF (.csv),
-and Xero Bank Statement (.csv) files before importing into accounting software.
+Zero-Dependency Global Bank Statement Accounting Export Validator (v1.1.0).
+Validates:
+- SWIFT MT940 (.sta / .mt940) — Bexio, Abacus, Exact Online, Moneybird
+- QuickBooks (.qbo) & Standard OFX (.ofx) — QuickBooks, Wave, MYOB, Sage 50
+- German DATEV EXTF (.csv) — DATEV, Lexoffice, sevDesk
+- Xero Bank Statement (.csv) — Xero UK/AU/NZ/SG/HK
+- French Pennylane / FEC Semicolon (.csv)
+- Japanese Yayoi (弥生会計) / freee (.csv)
 
-Project home & reference: https://stmtverify.com/
+Free Browser-Only Online Validator (zero upload): https://stmtverify.com/tools/accounting-file-validator
+Zero-Retention Bank & Wallet PDF Converter: https://stmtverify.com/
 License: MIT
 """
 
@@ -192,6 +198,61 @@ def validate_xero_csv(text: str) -> tuple[bool, list[str], dict[str, str]]:
     return len(errors) == 0, errors, info
 
 
+def validate_french_fec_csv(text: str) -> tuple[bool, list[str], dict[str, str]]:
+    errors: list[str] = []
+    info: dict[str, str] = {}
+    clean = text.lstrip("\ufeff")
+    rows = list(csv.DictReader(io.StringIO(clean), delimiter=";"))
+    if not rows:
+        return False, ["French FEC / Pennylane CSV contains no transaction rows."], info
+    fieldnames = list(rows[0].keys())
+    if len(fieldnames) < 4:
+        errors.append(f"Expected semicolon-separated French accounting columns, found {fieldnames}")
+    info["row_count"] = str(len(rows))
+    net_total = Decimal("0.00")
+    for idx, r in enumerate(rows, start=1):
+        dt = (r.get("Date") or "").strip()
+        if not dt:
+            errors.append(f"Row {idx}: empty Date.")
+        amt_raw = (r.get("Montant_Net") or r.get("Credit") or r.get("Debit") or "").strip()
+        if "." in amt_raw and "," not in amt_raw:
+            errors.append(f"Row {idx}: uses dot decimal '{amt_raw}' instead of French comma decimal.")
+        try:
+            if amt_raw:
+                net_total += _dec(amt_raw)
+        except InvalidOperation:
+            errors.append(f"Row {idx}: invalid amount '{amt_raw}'.")
+    info["net_amount"] = f"{net_total:.2f}"
+    return len(errors) == 0, errors, info
+
+
+def validate_yayoi_csv(text: str) -> tuple[bool, list[str], dict[str, str]]:
+    errors: list[str] = []
+    info: dict[str, str] = {}
+    clean = text.lstrip("\ufeff")
+    if re.search(r"[０-９]", clean):
+        errors.append("Full-width numerals (０-９) detected; normalize to half-width ASCII digits before Yayoi/freee import.")
+    rows = list(csv.DictReader(io.StringIO(clean)))
+    if not rows:
+        return False, ["Yayoi / freee CSV contains no transaction rows."], info
+    fieldnames = list(rows[0].keys())
+    if "取引日" not in fieldnames:
+        errors.append(f"Missing Japanese date header '取引日'. Found: {fieldnames}")
+    info["row_count"] = str(len(rows))
+    for idx, r in enumerate(rows, start=1):
+        dt = (r.get("取引日") or "").strip()
+        if not re.match(r"^\d{4}/\d{2}/\d{2}$", dt):
+            errors.append(f"Row {idx}: expected YYYY/MM/DD date, got '{dt}'.")
+        for col in ("お預り金額(入金)", "お支払金額(出金)"):
+            val = (r.get(col) or "").strip()
+            if val:
+                try:
+                    _dec(val)
+                except InvalidOperation:
+                    errors.append(f"Row {idx}: invalid amount '{val}' in '{col}'.")
+    return len(errors) == 0, errors, info
+
+
 def detect_format(path: Path, text: str) -> str:
     ext = path.suffix.lower()
     if ext in (".sta", ".mt940") or ":60F:" in text or ":62F:" in text:
@@ -199,17 +260,28 @@ def detect_format(path: Path, text: str) -> str:
     if ext in (".qbo", ".ofx") or "<OFX>" in text.upper():
         return "ofx"
     clean = text.lstrip("\ufeff")
-    if clean.startswith('"EXTF"') or clean.startswith("EXTF;"):
+    first_line = clean.splitlines()[0] if clean.splitlines() else ""
+    if first_line.startswith('"EXTF"') or first_line.startswith("EXTF;"):
         return "datev"
-    if "*Date" in clean.splitlines()[0] and "*Amount" in clean.splitlines()[0]:
+    if "*Date" in first_line and "*Amount" in first_line:
         return "xero"
-    raise ValueError("Unable to auto-detect accounting format. Pass --format mt940|ofx|datev|xero.")
+    if "取引日" in first_line or "お預り金額" in first_line:
+        return "yayoi"
+    if ";" in first_line and ("Libelle" in first_line or "Montant_Net" in first_line):
+        return "fec"
+    raise ValueError("Unable to auto-detect accounting format. Pass --format mt940|ofx|datev|xero|fec|yayoi.")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate MT940, QBO/OFX, DATEV EXTF, and Xero CSV exports.")
+    parser = argparse.ArgumentParser(
+        description="Validate MT940, QBO/OFX, DATEV EXTF, Xero, French FEC, and Japanese Yayoi exports."
+    )
     parser.add_argument("file", type=Path, help="Path to exported accounting file")
-    parser.add_argument("--format", choices=["auto", "mt940", "ofx", "datev", "xero"], default="auto")
+    parser.add_argument(
+        "--format",
+        choices=["auto", "mt940", "ofx", "datev", "xero", "fec", "yayoi"],
+        default="auto",
+    )
     args = parser.parse_args()
 
     if not args.file.exists():
@@ -223,6 +295,8 @@ def main() -> int:
         "ofx": validate_ofx_qbo,
         "datev": validate_datev,
         "xero": validate_xero_csv,
+        "fec": validate_french_fec_csv,
+        "yayoi": validate_yayoi_csv,
     }
     ok, errors, info = validators[fmt](text)
     print(f"Format: {fmt.upper()} | File: {args.file.name} | Status: {'PASS' if ok else 'FAIL'}")
