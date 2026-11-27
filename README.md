@@ -73,6 +73,10 @@ python test_validator.py
 
 ## Direct Regional PDF & Cross-Border Wallet Guides
 
+### QuickBooks `.QBO` Troubleshooting & Catch-Up Guides
+- **[QuickBooks `.QBO` Import Errors Explained (`OL-221`, `OL-222`, `OL-301`, Missing `<INTU.BID>`, Duplicate `<FITID>`)](docs/quickbooks-qbo-import-errors.md)**
+- **[How to Import More Than 90 Days of Bank Statements into QuickBooks Online (12-Month PDF Catch-Up)](docs/quickbooks-12-month-pdf-catchup.md)**
+
 If you start from raw bank, credit card, or digital wallet PDFs, encrypted statements, or paper scans:
 
 - **Free Browser-Only File Validator (Zero Upload)**: https://stmtverify.com/tools/accounting-file-validator
