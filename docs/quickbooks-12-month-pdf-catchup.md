@@ -20,7 +20,7 @@ Before uploading any converted `.QBO` or CSV into QuickBooks:
 
 ## 2. Free Local Tools & PDF Workflow
 
-- **Free Browser-Only QuickBooks Error Code Decoder (32 codes + bank descriptors)**: [https://stmtverify.com/tools/qbo-error-code-decoder](https://stmtverify.com/tools/qbo-error-code-decoder)
+- **Free Browser-Only QuickBooks Error Code Decoder (40 codes + bank descriptors)**: [https://stmtverify.com/tools/qbo-error-code-decoder](https://stmtverify.com/tools/qbo-error-code-decoder)
 - **Free Browser-Only CSV → `.QBO/.OFX` Converter** (zero server upload): [https://stmtverify.com/tools/csv-to-qbo-converter](https://stmtverify.com/tools/csv-to-qbo-converter)
 - **Free Browser-Only `.QBO` FITID & `OL-221` Fixer**: [https://stmtverify.com/tools/qbo-fitid-fixer](https://stmtverify.com/tools/qbo-fitid-fixer)
 - **Free Browser-Only Accounting File Validator**: [https://stmtverify.com/tools/accounting-file-validator](https://stmtverify.com/tools/accounting-file-validator)

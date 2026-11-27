@@ -33,7 +33,7 @@ QuickBooks treats `<FITID>` inside each `<STMTTRN>` block as a permanent dedupli
 If two same-day identical charges (or a re-exported overlapping month) reuse the same `<FITID>`, QuickBooks silently skips the second row without warning.
 
 **Local zero-upload repair**:
-- Instant 32-code QuickBooks Error & Charge Decoder (100% browser-local, zero upload): [StmtVerify QuickBooks Error Code Decoder](https://stmtverify.com/tools/qbo-error-code-decoder)
+- Instant 40-code QuickBooks Error & Charge Decoder (100% browser-local, zero upload): [StmtVerify QuickBooks Error Code Decoder](https://stmtverify.com/tools/qbo-error-code-decoder)
 - Browser repair tool (100% client-side JS, zero server upload): [StmtVerify .QBO Duplicate FITID & OL-221 Fixer](https://stmtverify.com/tools/qbo-fitid-fixer)
 - Full multi-format validator (`.QBO`, `.OFX`, SWIFT MT940 `.sta`, DATEV EXTF, Xero CSV, French FEC, Yayoi): [StmtVerify Accounting File Validator](https://stmtverify.com/tools/accounting-file-validator)
 - Or run our zero-dependency MIT Python CLI from this repo:

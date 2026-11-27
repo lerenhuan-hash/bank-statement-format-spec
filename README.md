@@ -5,13 +5,13 @@ A clean, zero-dependency Python CLI validator and field-level technical specific
 - **QuickBooks Web Connect (`.qbo`) & Standard `.ofx`** (US / Canada / Australia MYOB & Xero)
 - **SWIFT MT940 (`.sta` / `.mt940`)** (Switzerland Bexio / Abacus, Netherlands Exact Online / Moneybird, Belgium, EU)
 - **German DATEV EXTF (`.csv`)** (SKR03, German comma decimals, `S`/`H` Soll/Haben flags)
-- **Xero Bank Statement CSV (`.csv`)** (`*Date`, `*Amount`, `DD/MM/YYYY` UK/AU/NZ/SG/HK validation)
+- **Xero Bank Statement CSV (`.csv`)** (`*Date` ISO `YYYY-MM-DD` / regional, `*Amount`, CWE-1236 formula-injection check)
 - **French Pennylane / FEC Semicolon CSV (`.csv`)** (UTF-8 BOM, `;` delimiter, comma decimals)
 - **Japanese Yayoi (弥生会計) / freee CSV (`.csv`)** (half-width ASCII numerals, `YYYY/MM/DD`)
 
 > **Want to validate, repair, or convert accounting files instantly without installing Python?**
-> Use our **5 100% Free Browser-Only Zero-Upload Tools** (run entirely in local JavaScript — zero server upload, zero signup, also embeddable via 1-line `<iframe>` on [`/partners`](https://stmtverify.com/partners)):
-> - **[QuickBooks Error Code & Bank Charge Decoder](https://stmtverify.com/tools/qbo-error-code-decoder)** — Instant offline lookup for 32 QuickBooks error codes (`OL-221`–`OLS-0001`, `Error 102`–`9999`, duplicate `<FITID>`) & cryptic bank/Intuit charge descriptors
+> Use our **5 100% Free Browser-Only Zero-Upload Tools** (run entirely in local JavaScript — zero server upload, zero signup, also embeddable via 1-line `<iframe>` on [`/partners`](https://stmtverify.com/partners)) plus our free minimal-OAuth Google Sheets Add-On:
+> - **[QuickBooks Error Code & Bank Charge Decoder](https://stmtverify.com/tools/qbo-error-code-decoder)** — Instant offline lookup for **40 QuickBooks error codes** (`OL-205`–`OLS-0001`, `Error 101`–`9999`, duplicate `<FITID>`) & cryptic bank/Intuit charge descriptors (paste entire error banners)
 > - **[Accounting File Validator](https://stmtverify.com/tools/accounting-file-validator)** — Check `.qbo`, `.ofx`, `MT940`, `DATEV`, `Xero`, `FEC` & `Yayoi` errors locally
 > - **[CSV to QuickBooks `.QBO` / `.OFX` Converter](https://stmtverify.com/tools/csv-to-qbo-converter)** — Convert any bank CSV (single Amount or Debit/Credit) with guaranteed unique `<FITID>`s
 > - **[`.QBO` / `.OFX` Duplicate `<FITID>` Fixer](https://stmtverify.com/tools/qbo-fitid-fixer)** — Auto-repair colliding `<FITID>` tags & inject `<INTU.BID>` so QuickBooks stops skipping rows
@@ -29,7 +29,7 @@ A clean, zero-dependency Python CLI validator and field-level technical specific
 | :--- | :--- | :--- | :--- |
 | **US — QuickBooks Online / Desktop** | `.qbo` (Web Connect) | Duplicate `<FITID>` causes silently skipped rows | Unique `<FITID>` per transaction; exact `<BALAMT>` & `<TRNAMT>` decimal precision |
 | **Canada / AU / NZ — Wave, Sage 50, MYOB** | `.ofx` | Date column ambiguity (`MM/DD` vs `DD/MM`) | ISO-style `YYYYMMDD` `<DTPOSTED>` timestamps inside `<STMTTRN>` |
-| **UK / NZ / SG / HK — Xero & FreeAgent** | Xero `.csv` | Missing asterisk headers or US date swaps | Exact `*Date` (`DD/MM/YYYY`), `*Amount` (signed decimal), `Payee`, `Description` |
+| **UK / NZ / SG / HK — Xero & FreeAgent** | Xero `.csv` | Missing asterisk headers or US/UK date swaps | Exact `*Date` (unambiguous ISO `YYYY-MM-DD`, also accepts `DD/MM/YYYY`), `*Amount` (signed decimal), `Payee`, `Description` |
 | **Germany / Austria — DATEV & Lexoffice** | `DATEV EXTF .csv` | Period decimals broken in German Excel/DATEV | Semicolon `;` delimiter, comma decimals (`4820,50`), explicit `S`/`H` column, SKR03 accounts |
 | **Switzerland — Bexio, Abacus & Crésus** | `SWIFT MT940 (.sta)` | Apostrophe thousands (`CHF 12'450.50`) parsed as text | Strip apostrophes into comma-decimal MT940 `:60F:` / `:61:` / `:62F:` cent-exact balance proof |
 | **Netherlands / Belgium — Exact & Moneybird** | `SWIFT MT940 (.sta)` | `Af` / `Bij` unsigned columns inverted | Strict `D` (Debit / Af) vs `C` (Credit / Bij) indicators with `:60F:` → `:62F:` cent proof |
@@ -57,16 +57,16 @@ python validate_statement_export.py --format xero examples/sample_uk_xero.csv
 python validate_statement_export.py --format fec examples/sample_fr_fec.csv
 python validate_statement_export.py --format yayoi examples/sample_jp_yayoi.csv
 
-# Run all 10 unit tests
+# Run all 15 unit tests (v1.2.0)
 python test_validator.py
 ```
 
 ### What It Checks
 
-1. **MT940 (`.sta` / `.mt940`)**: Required SWIFT tags (`:20:`, `:25:`, `:60F:`, `:62F:`) and exact `Decimal` cent-reconciliation `Opening (:60F:) + Credits (:61: C) − Debits (:61: D) == Closing (:62F:)`.
-2. **OFX / QuickBooks `.qbo`**: `<OFX>`, `<STMTTRN>`, `<TRNAMT>`, `<DTPOSTED>`, `<FITID>`, plus duplicate `<FITID>` collision detection (the #1 cause of silently skipped rows in QuickBooks).
-3. **DATEV EXTF (`.csv`)**: `EXTF` metadata header, semicolon `;` column structure, German comma decimals, and strict `S` / `H` (Soll / Haben) markers.
-4. **Xero Bank CSV (`.csv`)**: Mandatory `*Date` and `*Amount` asterisk headers and numeric validation.
+1. **MT940 (`.sta` / `.mt940`)**: Required SWIFT tags (`:20:`, `:25:`, `:60F:`, `:62F:`), multi-statement block splitting, and exact `Decimal` cent-reconciliation `Opening (:60F:) + Credits (:61: C) − Debits (:61: D) == Closing (:62F:)`.
+2. **OFX / QuickBooks `.qbo`**: `<OFX>`, `<STMTTRN>`, `<TRNAMT>`, `<DTPOSTED>`, `<FITID>`, duplicate `<FITID>` collision detection, unescaped `&` / control chars (`OL-221`/`OL-222`), `<=32`-char `<NAME>` limit, and `<INTU.BID>` checks.
+3. **DATEV EXTF (`.csv`)**: `EXTF` metadata header, semicolon `;` column structure, German comma decimals, positive `Umsatz` + strict `S` / `H` markers, `TTMM` `Belegdatum`, and `<=60`-char `Buchungstext`.
+4. **Xero Bank CSV (`.csv`)**: Mandatory `*Date` (ISO `YYYY-MM-DD` / regional) and `*Amount` asterisk headers, numeric validation, and CWE-1236 formula-injection detection.
 5. **French FEC / Pennylane CSV (`.csv`)**: Semicolon `;` structure and French comma-decimal compliance.
 6. **Japanese Yayoi / freee CSV (`.csv`)**: Full-width numeral (`０-９`) rejection, `YYYY/MM/DD` dates, and numeric validation.
 

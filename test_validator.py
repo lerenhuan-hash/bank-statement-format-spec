@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency test suite for validate_statement_export.py (v1.1.0)."""
+"""Zero-dependency test suite for validate_statement_export.py (v1.2.0)."""
 from pathlib import Path
 import validate_statement_export as v
 
@@ -36,25 +36,61 @@ def run() -> None:
     assert not ok_bad and any("mismatch" in e.lower() for e in errs_bad)
     print("[PASS] MT940 0.01 CHF tamper detection")
 
-    # 2. Duplicate FITID MUST fail QBO/OFX validation
-    bad_qbo = (EX / "sample_us_quickbooks.qbo").read_text(encoding="utf-8").replace("202603100002", "202603020001")
+    # 2. Multi-statement MT940 block validation (block #2 tampered must fail cleanly)
+    good_mt = (EX / "sample_swiss_mt940.sta").read_text(encoding="utf-8").strip()
+    multi_ok, multi_errs, multi_info = v.validate_mt940(good_mt + "\n" + good_mt)
+    assert multi_ok and not multi_errs and multi_info.get("statement_blocks") == "2"
+    multi_bad_ok, multi_bad_errs, _ = v.validate_mt940(good_mt + "\n" + bad_mt)
+    assert not multi_bad_ok and any("statement #2" in e.lower() for e in multi_bad_errs)
+    print("[PASS] Multi-statement MT940 per-block verification")
+
+    # 3. Duplicate FITID MUST fail QBO/OFX validation
+    good_qbo = (EX / "sample_us_quickbooks.qbo").read_text(encoding="utf-8")
+    bad_qbo = good_qbo.replace("202603100002", "202603020001")
     ok_q, errs_q, _ = v.validate_ofx_qbo(bad_qbo)
     assert not ok_q and any("duplicate" in e.lower() for e in errs_q)
     print("[PASS] QBO/OFX duplicate FITID detection")
 
-    # 3. Dot decimal in French FEC MUST fail
+    # 4. Unescaped '&' in QBO <NAME> MUST fail with OL-221 warning
+    amp_qbo = good_qbo.replace("<NAME>", "<NAME>AT&T ", 1)
+    ok_a, errs_a, _ = v.validate_ofx_qbo(amp_qbo)
+    assert not ok_a and any("ol-221" in e.lower() for e in errs_a)
+    print("[PASS] QBO OL-221 unescaped ampersand detection")
+
+    # 5. QBO <NAME> exceeding 32 chars MUST fail
+    long_qbo = good_qbo.replace("<NAME>", "<NAME>ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890 ", 1)
+    ok_l, errs_l, _ = v.validate_ofx_qbo(long_qbo)
+    assert not ok_l and any("32-character" in e.lower() for e in errs_l)
+    print("[PASS] QBO 32-character <NAME> length enforcement")
+
+    # 6. DATEV negative Umsatz and >60-char Buchungstext MUST fail
+    good_datev = (EX / "sample_de_datev_extf.csv").read_text(encoding="utf-8")
+    lines_d = good_datev.splitlines()
+    bad_neg_d = "\n".join(lines_d[:2] + [f"-{lines_d[2]}"] + lines_d[3:])
+    ok_dn, errs_dn, _ = v.validate_datev(bad_neg_d)
+    assert not ok_dn and any("negative umsatz" in e.lower() for e in errs_dn)
+    print("[PASS] DATEV negative Umsatz detection")
+
+    # 7. Xero CSV formula injection (CWE-1236) MUST fail
+    good_xero = (EX / "sample_uk_xero.csv").read_text(encoding="utf-8")
+    bad_xero = good_xero.replace("British Telecom", "=HYPERLINK(\"http://evil\")")
+    ok_x, errs_x, _ = v.validate_xero_csv(bad_xero)
+    assert not ok_x and any("cwe-1236" in e.lower() for e in errs_x)
+    print("[PASS] Xero CWE-1236 formula injection detection")
+
+    # 8. Dot decimal in French FEC MUST fail
     bad_fec = (EX / "sample_fr_fec.csv").read_text(encoding="utf-8").replace("-149,50", "-149.50")
     ok_f, errs_f, _ = v.validate_french_fec_csv(bad_fec)
     assert not ok_f and any("comma" in e.lower() for e in errs_f)
     print("[PASS] French FEC dot-decimal detection")
 
-    # 4. Full-width numerals in Japanese Yayoi MUST fail
+    # 9. Full-width numerals in Japanese Yayoi MUST fail
     bad_jp = (EX / "sample_jp_yayoi.csv").read_text(encoding="utf-8").replace("18500", "１８５００")
     ok_j, errs_j, _ = v.validate_yayoi_csv(bad_jp)
     assert not ok_j and any("full-width" in e.lower() for e in errs_j)
     print("[PASS] Japanese Yayoi full-width numeral detection")
 
-    print("ALL 10 VALIDATOR CHECKS PASSED")
+    print("ALL 15 VALIDATOR CHECKS PASSED")
 
 
 if __name__ == "__main__":

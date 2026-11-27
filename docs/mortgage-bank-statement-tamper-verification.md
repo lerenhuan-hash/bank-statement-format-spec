@@ -34,7 +34,8 @@ Catches omitted months, swapped account numbers, or mismatched statement version
 
 | Signal | Common Statement Descriptors | Underwriting Impact |
 |---|---|---|
-| **NSF / Overdraft Events** | `NSF`, `NON-SUFFICIENT FUNDS`, `OVERDRAFT FEE`, `OD FEE`, `RETURNED ITEM`, `UNPAID DIRECT DEBIT` | Most US Non-QM lenders cap NSF events (e.g., `<= 3` in 12 months, `0` in last 30–60 days). |
+| **NSF / Overdraft Events** | `NSF`, `NON-SUFFICIENT FUNDS`, `OVERDRAFT FEE`, `OD FEE`, `RETURNED ITEM`, `UNPAID DIRECT DEBIT`, `FRAIS DE REJET` | Most US Non-QM lenders cap NSF events (e.g., `<= 3` in 12 months, `0` in last 30–60 days). |
+| **Large Deposit Sourcing Alerts** | Single credit `>= max(50% avg monthly inflow, $1,000)` | Fannie Mae & Non-QM underwriters require paper-trail sourcing letters for non-payroll large deposits. |
 | **Inter-Account Transfers** | `ONLINE TRANSFER FROM`, `INTERNAL XFER`, `ZELLE FROM SELF`, `WISE TRANSFER` | Must be isolated from true operating business deposits so income is not double-counted. |
 | **Duplicate Same-Day Rows** | Identical `(Date, SignedAmount_cents, NormalizedPayee)` | Flags accidental overlapping statement imports or duplicate charges. |
 
