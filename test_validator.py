@@ -106,7 +106,29 @@ def run() -> None:
         assert r_jp.returncode == 0, f"CP932 Yayoi CLI failed: {r_jp.stdout} {r_jp.stderr}"
         print("[PASS] Native Shift-JIS (CP932) Yayoi CSV CLI auto-decoding")
 
-    print("ALL 17 VALIDATOR CHECKS PASSED")
+    # 12. SWIFT MT940 Funds Code (CF/DR) + Reversal Debit (RDR) support
+    mt_fc = (
+        ":20:EU20260331\n:25:DE89370400440532013000\n:28C:00001/001\n"
+        ":60F:C260301EUR1000,00\n"
+        ":61:2603050305DR150,00NTRFNONREF\n:86:AWS CLOUD\n"
+        ":61:2603060306RDR50,00NTRFNONREF\n:86:PARTIAL REVERSAL\n"
+        ":61:2603100310CR200,00NTRFNONREF\n:86:CLIENT PAYMENT\n"
+        ":62F:C260331EUR1100,00\n-\n"
+    )
+    ok_fc, errs_fc, st_fc = v.validate_mt940(mt_fc)
+    assert ok_fc and st_fc["discrepancy"] == "0.00" and st_fc["transaction_count"] == "3", f"{errs_fc} {st_fc}"
+    print("[PASS] SWIFT MT940 Funds Code (DR/CR) & Reversal Debit (RDR) exact 0.00 math")
+
+    # 13. DATEV EXTF Line 1 fiscal-year mismatch (Datum bis outside WJ-Beginn) MUST fail
+    bad_fy = (
+        '"EXTF";700;21;"Buchungsstapel";12;20260115120000000;;"SV";"";;10000;1;20250101;4;20251220;20260115;"Test";"";1;0;0;"EUR";;;;;"03";;;;\n'
+        + "\n".join(lines_d[1:])
+    )
+    ok_fy, errs_fy, _ = v.validate_datev(bad_fy)
+    assert not ok_fy and any("fiscal-year" in e.lower() for e in errs_fy), errs_fy
+    print("[PASS] DATEV EXTF Line 1 fiscal-year mismatch detection")
+
+    print("ALL 19 VALIDATOR CHECKS PASSED")
 
 
 if __name__ == "__main__":

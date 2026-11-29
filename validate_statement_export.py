@@ -69,7 +69,7 @@ def validate_mt940(text: str) -> tuple[bool, list[str], dict[str, str]]:
         if not m_close:
             errors.append(f"{prefix}Missing or malformed :62F:/:62M: closing balance tag.")
 
-        tx_matches = re.findall(r":61:\d{6}(?:\d{4})?(R?[CD])([0-9,]+)", blk)
+        tx_matches = re.findall(r":61:\d{6}(?:\d{4})?(R?[CD])[A-Z]?([0-9,]+)", blk)
         total_tx += len(tx_matches)
 
         if m_open and m_close:
@@ -190,6 +190,19 @@ def validate_datev(text: str) -> tuple[bool, list[str], dict[str, str]]:
 
     if not lines[0].startswith('"EXTF"') and not lines[0].startswith("EXTF"):
         errors.append("Line 1 does not start with EXTF format header.")
+    else:
+        meta_cols = next(csv.reader(io.StringIO(lines[0]), delimiter=";"), [])
+        if len(meta_cols) >= 16:
+            wj = meta_cols[12].strip()
+            d_from = meta_cols[14].strip()
+            d_to = meta_cols[15].strip()
+            if re.match(r"^\d{8}$", wj) and re.match(r"^\d{8}$", d_from) and re.match(r"^\d{8}$", d_to):
+                wj_end = f"{int(wj[:4]) + 1}{wj[4:]}"
+                if d_from < wj or d_to >= wj_end:
+                    errors.append(
+                        f"DATEV EXTF Line 1 fiscal-year mismatch: WJ-Beginn={wj} cannot cover Datum von={d_from}..Datum bis={d_to} "
+                        "(causes DATEV #EXC import rejection; split by fiscal year)."
+                    )
 
     reader = list(csv.reader(io.StringIO("\n".join(lines[1:])), delimiter=";"))
     headers = reader[0]
