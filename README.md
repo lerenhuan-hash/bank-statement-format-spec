@@ -89,6 +89,14 @@ cd npm && npm test
 - **[How to Import More Than 90 Days of Bank Statements into QuickBooks Online (12-Month PDF Catch-Up)](docs/quickbooks-12-month-pdf-catchup.md)**
 - **[Mortgage & Lending Bank Statement Continuity & Tamper Verification Spec (Non-QM 12-Month Cash Flow)](docs/mortgage-bank-statement-tamper-verification.md)**
 
+### Regional Native-Language Technical Specifications (DE / JA / FR / ES / NL / IT)
+- **Deutsch (DE / CH / AT)** — [DATEV EXTF & SWIFT MT940 Spezifikation (`Kontoauszug PDF -> DATEV / Bexio`)](docs/de-datev-extf-mt940-spec.md)
+- **日本語 (JP)** — [弥生会計・freee・マネーフォワード銀行明細＆電子帳簿保存法CSV仕様](docs/ja-yayoi-freee-denchoho-spec.md)
+- **Français (FR / BE / CH)** — [Spécification CSV FEC / Pennylane / Indy (`Relevé Bancaire PDF -> Excel & CSV`)](docs/fr-fec-pennylane-csv-spec.md)
+- **Español (ES / LatAm)** — [Especificación Técnica de Extractos Bancarios (`BBVA / Santander PDF -> Excel & CSV`)](docs/es-bbva-santander-csv-spec.md)
+- **Nederlands (NL / BE)** — [Technische Specificatie SWIFT MT940 (`.sta`) voor Exact Online & Moneybird](docs/nl-exact-mt940-spec.md)
+- **Italiano (IT)** — [Specifica Tecnica Estratti Conto (`Intesa / UniCredit PDF -> Excel & Fatture in Cloud`)](docs/it-estratto-conto-fatture-csv-spec.md)
+
 If you start from raw bank, credit card, or digital wallet PDFs, encrypted statements, or paper scans:
 
 - **Free Browser-Only File Validator (Zero Upload)**: https://stmtverify.com/tools/accounting-file-validator
