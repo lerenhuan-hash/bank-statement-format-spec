@@ -1,0 +1,50 @@
+{
+  "name": "bank-statement-spec",
+  "version": "1.3.0",
+  "description": "Zero-dependency bank statement balance continuity auditor, QuickBooks .QBO / Xero CSV generator & validator (unique FITID, OL-221 XML escaping), and SWIFT MT940 (.sta) parser using exact integer-cent arithmetic.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "bin": {
+    "bank-statement-spec": "./bin/cli.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "bin/cli.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "keywords": [
+    "bank-statement",
+    "quickbooks",
+    "qbo",
+    "ofx",
+    "mt940",
+    "swift",
+    "xero",
+    "accounting",
+    "reconciliation",
+    "fitid",
+    "ol-221",
+    "fintech"
+  ],
+  "author": "Leren Huan <support@stmtverify.com> (https://stmtverify.com/)",
+  "license": "MIT",
+  "homepage": "https://stmtverify.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lerenhuan-hash/bank-statement-format-spec.git",
+    "directory": "npm"
+  },
+  "bugs": {
+    "url": "https://github.com/lerenhuan-hash/bank-statement-format-spec/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
