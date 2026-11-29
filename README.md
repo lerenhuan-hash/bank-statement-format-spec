@@ -10,7 +10,7 @@ A clean, zero-dependency Python CLI validator and field-level technical specific
 - **Japanese Yayoi (弥生会計) / freee CSV (`.csv`)** (half-width ASCII numerals, `YYYY/MM/DD`)
 
 > **Want to validate, repair, or convert accounting files instantly without installing Python?**
-> Use our **5 100% Free Browser-Only Zero-Upload Tools** (run entirely in local JavaScript — zero server upload, zero signup, also embeddable via 1-line `<iframe>` on [`/partners`](https://stmtverify.com/partners)) plus our free minimal-OAuth Google Sheets Add-On:
+> Use our **5 100% Free Browser-Only Zero-Upload Tools** (run entirely in local JavaScript — zero server upload, zero signup, also embeddable via 1-line `<iframe>` on [`/partners`](https://stmtverify.com/partners)) plus our free native spreadsheet add-ins for **[Google Sheets](https://stmtverify.com/tools/google-sheets-bank-statement-addon)** and **[Microsoft Excel](https://stmtverify.com/tools/excel-bank-statement-addin)**:
 > - **[QuickBooks Error Code & Bank Charge Decoder](https://stmtverify.com/tools/qbo-error-code-decoder)** — Instant offline lookup for **40 QuickBooks error codes** (`OL-205`–`OLS-0001`, `Error 101`–`9999`, duplicate `<FITID>`) & cryptic bank/Intuit charge descriptors (paste entire error banners)
 > - **[Accounting File Validator](https://stmtverify.com/tools/accounting-file-validator)** — Check `.qbo`, `.ofx`, `MT940`, `DATEV`, `Xero`, `FEC` & `Yayoi` errors locally
 > - **[CSV to QuickBooks `.QBO` / `.OFX` Converter](https://stmtverify.com/tools/csv-to-qbo-converter)** — Convert any bank CSV (single Amount or Debit/Credit) with guaranteed unique `<FITID>`s
@@ -39,11 +39,20 @@ A clean, zero-dependency Python CLI validator and field-level technical specific
 
 ---
 
-## Zero-Dependency CLI Validator (`validate_statement_export.py`)
+## Zero-Dependency CLI Validator & Libraries (PyPI + npm)
 
-Requires **Python 3.9+** (standard library only — `pip install` not needed).
+Available on **[PyPI (`bank-statement-spec`)](https://pypi.org/project/bank-statement-spec/)** (Python 3.9+, zero dependencies) and **[npm (`bank-statement-spec`)](https://www.npmjs.com/package/bank-statement-spec)** (Node.js 18+, zero dependencies):
 
-### Usage
+```bash
+# Python (PyPI)
+pip install bank-statement-spec
+bank-statement-spec examples/sample_swiss_mt940.sta
+
+# Node.js / TypeScript (npm)
+npx bank-statement-spec examples/sample_us_quickbooks.qbo
+```
+
+### Usage (Standalone Script or Installed CLI)
 
 ```bash
 # Auto-detect format (.sta/.mt940, .qbo/.ofx, DATEV EXTF, Xero, French FEC, or Yayoi CSV)
@@ -57,8 +66,9 @@ python validate_statement_export.py --format xero examples/sample_uk_xero.csv
 python validate_statement_export.py --format fec examples/sample_fr_fec.csv
 python validate_statement_export.py --format yayoi examples/sample_jp_yayoi.csv
 
-# Run all 15 unit tests (v1.2.0)
+# Run all 19 Python unit tests + 6 Node.js ESM tests (v1.3.0)
 python test_validator.py
+cd npm && npm test
 ```
 
 ### What It Checks
