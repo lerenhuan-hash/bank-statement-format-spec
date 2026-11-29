@@ -366,7 +366,19 @@ def main() -> int:
         print(f"[ERROR] File not found: {args.file}", file=sys.stderr)
         return 2
 
-    text = args.file.read_text(encoding="utf-8", errors="replace")
+    raw_bytes = args.file.read_bytes()
+    text = ""
+    for enc in ("utf-8-sig", "cp932", "cp1252"):
+        try:
+            cand = raw_bytes.decode(enc)
+            if enc == "cp932" and ("EXTF" in cand[:16] or not re.search(r"[\u3040-\u9fff]", cand)):
+                continue
+            text = cand
+            break
+        except UnicodeDecodeError:
+            continue
+    if not text:
+        text = raw_bytes.decode("utf-8", errors="replace")
     fmt = detect_format(args.file, text) if args.format == "auto" else args.format
     if fmt == "ofx":
         ok, errors, info = validate_ofx_qbo(text, require_intu_bid=(args.file.suffix.lower() == ".qbo"))

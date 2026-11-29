@@ -90,7 +90,23 @@ def run() -> None:
     assert not ok_j and any("full-width" in e.lower() for e in errs_j)
     print("[PASS] Japanese Yayoi full-width numeral detection")
 
-    print("ALL 15 VALIDATOR CHECKS PASSED")
+    # 10 & 11. Native Windows-1252 (DATEV) & Shift-JIS / CP932 (Yayoi) CLI binary auto-decoding
+    import subprocess, sys, tempfile
+    cli_path = str(Path(__file__).resolve().parent / "validate_statement_export.py")
+    with tempfile.TemporaryDirectory() as td:
+        p_de = Path(td) / "native_datev_cp1252.csv"
+        p_de.write_bytes(good_datev.replace("Telekom", "Müller Bäckerei Straße").encode("cp1252"))
+        r_de = subprocess.run([sys.executable, cli_path, str(p_de)], capture_output=True, text=True)
+        assert r_de.returncode == 0, f"CP1252 DATEV CLI failed: {r_de.stdout} {r_de.stderr}"
+        print("[PASS] Native Windows-1252 (CP1252) DATEV EXTF CLI auto-decoding")
+
+        p_jp = Path(td) / "native_yayoi_cp932.csv"
+        p_jp.write_bytes((EX / "sample_jp_yayoi.csv").read_text(encoding="utf-8").encode("cp932"))
+        r_jp = subprocess.run([sys.executable, cli_path, str(p_jp)], capture_output=True, text=True)
+        assert r_jp.returncode == 0, f"CP932 Yayoi CLI failed: {r_jp.stdout} {r_jp.stderr}"
+        print("[PASS] Native Shift-JIS (CP932) Yayoi CSV CLI auto-decoding")
+
+    print("ALL 17 VALIDATOR CHECKS PASSED")
 
 
 if __name__ == "__main__":
