@@ -1,5 +1,11 @@
 # Global Bank Statement Accounting Format Reference & CLI Validator
 
+[![Validator CI](https://github.com/lerenhuan-hash/bank-statement-format-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/lerenhuan-hash/bank-statement-format-spec/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/bank-statement-spec.svg)](https://pypi.org/project/bank-statement-spec/)
+[![npm](https://img.shields.io/npm/v/bank-statement-spec.svg)](https://www.npmjs.com/package/bank-statement-spec)
+[![Firefox Add-on](https://img.shields.io/badge/Firefox%20AMO-v1.2.0%20Live-FF7139.svg)](https://addons.mozilla.org/en-US/firefox/addon/stmtverify-bank-pdf-excel/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+
 A clean, zero-dependency Python CLI validator and field-level technical specification covering the **trickiest global accounting software import formats** across 12 tax regions — plus cross-border wallet reconciliation specs (Wise, PayPal, Revolut, Payoneer, Airwallex):
 
 - **QuickBooks Web Connect (`.qbo`) & Standard `.ofx`** (US / Canada / Australia MYOB & Xero)
