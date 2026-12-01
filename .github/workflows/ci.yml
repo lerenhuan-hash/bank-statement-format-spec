@@ -20,3 +20,12 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run zero-dependency validator test suite
         run: python test_validator.py
+
+  action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-test Composite GitHub Action on all 6 regional formats
+        uses: ./
+        with:
+          files: "examples/sample_us_quickbooks.qbo examples/sample_swiss_mt940.sta examples/sample_de_datev_extf.csv examples/sample_uk_xero.csv examples/sample_fr_fec.csv examples/sample_jp_yayoi.csv"

@@ -58,6 +58,23 @@ bank-statement-spec examples/sample_swiss_mt940.sta
 npx bank-statement-spec examples/sample_us_quickbooks.qbo
 ```
 
+### Zero-Dependency GitHub Action (CI Gate)
+
+Validate QuickBooks `.qbo`, `.ofx`, SWIFT `MT940`, German `DATEV EXTF`, `Xero`, French `FEC`, and Japanese `Yayoi` exports automatically on every pull request with zero external dependencies or API keys:
+
+```yaml
+name: Validate Accounting Exports
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lerenhuan-hash/bank-statement-format-spec@v1
+        with:
+          files: "exports/*.qbo exports/*.sta exports/*.csv"
+```
+
 ### Usage (Standalone Script or Installed CLI)
 
 ```bash

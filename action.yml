@@ -1,0 +1,100 @@
+name: "StmtVerify Accounting Export Validator"
+description: "Zero-dependency CI gate for QuickBooks QBO/OFX, SWIFT MT940, DATEV EXTF, Xero, French FEC & Japanese Yayoi exports."
+author: "StmtVerify Engineering"
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  files:
+    description: "Space-separated file paths or glob patterns to validate (e.g. 'examples/*.qbo examples/*.sta')"
+    required: true
+  format:
+    description: "Accounting format override: auto | mt940 | ofx | datev | xero | fec | yayoi"
+    required: false
+    default: "auto"
+
+outputs:
+  passed:
+    description: "'true' if every matched file passed validation, 'false' otherwise"
+    value: ${{ steps.validate.outputs.passed }}
+  checked-count:
+    description: "Total number of accounting files validated"
+    value: ${{ steps.validate.outputs.checked_count }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run zero-dependency accounting export validator
+      id: validate
+      shell: bash
+      env:
+        ACTION_SRC: ${{ github.action_path }}/src
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_FORMAT: ${{ inputs.format }}
+      run: |
+        python3 - <<'PY'
+        import glob, os, subprocess, sys
+
+        env = dict(os.environ)
+        env["PYTHONPATH"] = env["ACTION_SRC"] + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        fmt = env.get("INPUT_FORMAT", "auto").strip() or "auto"
+
+        raw_patterns = [p.strip() for p in env.get("INPUT_FILES", "").replace("\n", " ").split() if p.strip()]
+        matched = []
+        seen = set()
+        for pat in raw_patterns:
+            hits = sorted(glob.glob(pat, recursive=True))
+            if not hits:
+                hits = [pat]
+            for h in hits:
+                if h not in seen:
+                    seen.add(h)
+                    matched.append(h)
+
+        if not matched:
+            print("[ERROR] No files specified in 'files' input.", file=sys.stderr)
+            sys.exit(2)
+
+        all_ok = True
+        rows = []
+        for path in matched:
+            cmd = [sys.executable, "-m", "bank_statement_spec.cli", "--format", fmt, path]
+            proc = subprocess.run(cmd, env=env, capture_output=True, text=True)
+            out = proc.stdout.strip()
+            err = proc.stderr.strip()
+            print(out)
+            if err:
+                print(err, file=sys.stderr)
+            ok = proc.returncode == 0
+            if not ok:
+                all_ok = False
+            first = out.splitlines()[0] if out else (err.splitlines()[0] if err else "ERROR")
+            details = "; ".join(l.strip() for l in out.splitlines()[1:4])
+            rows.append((path, "PASS" if ok else "FAIL", first, details))
+
+        gh_out = env.get("GITHUB_OUTPUT")
+        if gh_out:
+            with open(gh_out, "a", encoding="utf-8") as f:
+                f.write(f"passed={'true' if all_ok else 'false'}\n")
+                f.write(f"checked_count={len(matched)}\n")
+
+        summary_path = env.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            lines = [
+                "### StmtVerify Accounting Export Validator",
+                "",
+                "| File | Status | Summary | Details |",
+                "| :--- | :---: | :--- | :--- |",
+            ]
+            for path, st, first, details in rows:
+                safe_d = details.replace("|", "/")
+                safe_f = first.replace("|", "/")
+                lines.append(f"| `{path}` | **{st}** | {safe_f} | {safe_d} |")
+            lines.append("")
+            lines.append("_Powered by zero-dependency [bank-statement-format-spec](https://github.com/lerenhuan-hash/bank-statement-format-spec) & [StmtVerify](https://stmtverify.com/tools/accounting-file-validator)._")
+            with open(summary_path, "a", encoding="utf-8") as sf:
+                sf.write("\n".join(lines) + "\n")
+
+        sys.exit(0 if all_ok else 1)
+        PY
