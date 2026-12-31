@@ -19,7 +19,7 @@ Zero-retention processing extracts transactions in memory over TLS without writi
 Always download the **native digital PDF** directly from your bank's online portal whenever available. Scanned images and smartphone photos lack an embedded text layer and are prone to OCR digit misreads (`8` vs `3`, `0` vs `6`), whereas native digital PDFs allow deterministic coordinate extraction and exact `Opening +/- Net = Closing` (`$0.00`) balance audits.
 
 ### 5. How do I convert a password-protected bank statement PDF?
-Encrypted bank PDFs require the document open password (often a birthday, tax ID suffix, or account digits specified by your bank) to decrypt the content stream in local browser memory. Once unlocked locally, transaction tables parse identically to standard digital PDFs without saving the password or decrypted file externally.
+Encrypted bank PDFs require the document open password (often a birthday, tax ID suffix, or account digits specified by your bank) to decrypt the content stream via zero-retention in-memory processing over TLS. Once unlocked in memory, transaction tables parse identically to standard digital PDFs and both the password and decrypted file are discarded immediately after export, never written to disk.
 
 ### 6. How can I hide personal spending rows when exporting a bank statement for tax or reimbursement?
 Filter transactions by merchant keyword or check only the specific deductible business rows you need, then use **Export Selected Rows**. Exporting filtered rows keeps unrelated personal purchases private while preserving accurate subtotal formulas for your accountant or employer.
@@ -115,7 +115,7 @@ Yes. Download the zero-signup [Expense Reimbursement Excel Template](https://stm
 Freelancers, small business owners, and annual tax filers often process statements once a quarter or once a year. A non-renewing **`$9.90` 7-Day Pass** covers both `StmtVerify` and `ReceiptVerified` without trapping occasional users in forgotten monthly recurring charges.
 
 ### 40. Can I reconcile statement rows or check import errors directly inside ChatGPT or Claude?
-Yes. Users who already work with statements or CSVs inside ChatGPT and Claude can validate balances, repair `.QBO`/`DATEV`/`CAMT.053` syntax, verify EU `XRechnung` XML, and decode error codes via zero-storage tooling (`0` disk retention), or process sensitive single digital PDFs locally at [stmtverify.com](https://stmtverify.com/).
+Yes. Users who already work with statements or CSVs inside ChatGPT and Claude can validate balances, repair `.QBO`/`DATEV`/`CAMT.053` syntax, verify EU `XRechnung` XML, and decode error codes via zero-storage tooling (`0` disk retention), or convert sensitive bank statement PDFs with zero-retention in-memory processing over TLS (files are processed in memory and discarded immediately after export, never written to disk) at [stmtverify.com](https://stmtverify.com/).
 
 ---
 
