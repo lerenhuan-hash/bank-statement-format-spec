@@ -7,6 +7,7 @@
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-v1.2.1%20Live-34A853.svg)](https://chromewebstore.google.com/detail/obfkjcgbdlndficoikgpkacmkkjfhbfj)
 [![Firefox Add-on](https://img.shields.io/badge/Firefox%20AMO-v1.2.1%20Live-FF7139.svg)](https://addons.mozilla.org/en-US/firefox/addon/stmtverify-bank-pdf-excel/)
 [![Edge Add-on](https://img.shields.io/badge/Edge%20Add--ons-v1.2.1%20Live-0078D7.svg)](https://microsoftedge.microsoft.com/addons/detail/cmdoabhidiglpnopledmfkhlbonndhim)
+[![Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.lerenhuan-hash/stmtverify/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.lerenhuan-hash/stmtverify)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
 A clean, zero-dependency Python CLI validator and field-level technical specification covering the **trickiest global accounting software import formats** across 12 tax regions — plus cross-border digital wallet reconciliation specs (PayPal, Revolut, Payoneer):
@@ -112,6 +113,29 @@ cd npm && npm test
 5. **Xero Bank CSV (`.csv`)**: Mandatory `*Date` (ISO `YYYY-MM-DD` / regional) and `*Amount` asterisk headers, numeric validation, and spreadsheet formula-injection safety checks.
 6. **French Pennylane / Indy / PCG Semicolon CSV (`.csv`, CLI alias `--format fec`)**: Semicolon `;` structure and French comma-decimal compliance for bank-statement imports (note: distinct from the 18-column statutory DGFiP Art. L47 A-1 annual FEC ledger).
 7. **Japanese Yayoi / freee CSV (`.csv`)**: Full-width numeral (`０-９`) rejection, `YYYY/MM/DD` dates, and numeric validation.
+
+---
+
+## MCP Server & Glama Listing
+
+[![StmtVerify MCP Connector on Glama](https://glama.ai/mcp/connectors/io.github.lerenhuan-hash/stmtverify/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.lerenhuan-hash/stmtverify)
+
+**StmtVerify Accounting & Bank Statement Reconciliation MCP** (`io.github.lerenhuan-hash/stmtverify`, manifest in [`server.json`](server.json)) exposes a stateless, keyless Streamable HTTP endpoint at `https://stmtverify.com/mcp` for Digital & Scanned Bank PDF -> Excel/CSV/QBO/Xero/MT940 workflows with automatic `0.00` balance-audit verification (flags any OCR/parse mismatch before import), accounting/e-invoice validation (`QBO`/`OFX`, `CAMT.053`, `MT940`, `DATEV`, `Xero`, `XRechnung`), QuickBooks error decoding, and receipt tax verification.
+
+View the official **[StmtVerify Glama MCP Listing](https://glama.ai/mcp/connectors/io.github.lerenhuan-hash/stmtverify)** before connecting to:
+
+- Browse all 5 exposed tools (`validate_accounting_or_einvoice_file`, `reconcile_and_export_statement`, `parse_digital_statement_pdf_base64`, `decode_accounting_error_or_charge`, `verify_receipts_and_tax_summary`) and check its **Glama quality score**
+- Test the live MCP server online using **[MCP Inspector](https://glama.ai/mcp/inspector)** without installing anything locally
+
+```json
+{
+  "mcpServers": {
+    "stmtverify": {
+      "url": "https://stmtverify.com/mcp"
+    }
+  }
+}
+```
 
 ---
 
