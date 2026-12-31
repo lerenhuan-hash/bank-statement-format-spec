@@ -12,11 +12,11 @@ Digital bank PDFs store visual `(x, y)` character coordinates rather than HTML o
 ### 2. How do I verify that a converted bank statement did not miss a single transaction?
 Check the **cent-exact accounting identity** across every page and the entire statement: `Opening Balance + Total Credits - Total Debits == Closing Balance` using exact base-10 integer cents (`$0.00` discrepancy). If even one row is skipped or a sign flips, the running balance continuity check immediately pinpoints the exact break row.
 
-### 3. Can digital bank statement PDFs be converted in a browser with 0 bytes uploaded?
-Yes. Modern browser WebAssembly and client-side PDF coordinate parsers extract text layers, cluster transaction tables, verify integer-cent running balances, and generate `.xlsx`, `.csv`, or `.qbo` files directly inside volatile browser RAM on [StmtVerify](https://stmtverify.com/)—sending **0 bytes** of your digital PDF over the network.
+### 3. How does zero-retention bank statement processing protect sensitive financial PDFs?
+Zero-retention processing extracts transactions strictly in volatile RAM over TLS without writing your statement PDF to disk, databases, or third-party AI training APIs, discarding the file immediately after export. Companion accounting file utilities on [StmtVerify](https://stmtverify.com/tools/accounting-file-validator) (`.QBO`, `.OFX`, `MT940`, `CAMT.053`, and `CSV` validators/fixers) also run 100% locally in your browser with zero file upload.
 
-### 4. How do I convert scanned paper bank statements or smartphone photos into Excel?
-Scanned image PDFs and photos lack an embedded text layer and require layout-aware OCR. Use a transient **in-RAM OCR pipeline** that deskews pages, extracts rows without saving files to disk, and runs an automatic `Opening +/- Net = Closing` balance audit to catch OCR digit misreads (`8` vs `3`, `0` vs `6`).
+### 4. Should I scan paper bank statements or download native digital PDFs from online banking?
+Always download the **native digital PDF** directly from your bank's online portal whenever available. Scanned images and smartphone photos lack an embedded text layer and are prone to OCR digit misreads (`8` vs `3`, `0` vs `6`), whereas native digital PDFs allow deterministic coordinate extraction and exact `Opening +/- Net = Closing` (`$0.00`) balance audits.
 
 ### 5. How do I convert a password-protected bank statement PDF?
 Encrypted bank PDFs require the document open password (often a birthday, tax ID suffix, or account digits specified by your bank) to decrypt the content stream in local browser memory. Once unlocked locally, transaction tables parse identically to standard digital PDFs without saving the password or decrypted file externally.
@@ -94,7 +94,7 @@ A clean audit archive pairs each original source PDF/image alongside a tamper-ev
 ## Part 4: Receipt Scanning, Tax Math & Bank Cross-Reconciliation (Q33–Q40)
 
 ### 33. How do I turn 30 crumpled receipt photos into an accountant-ready Excel report?
-Upload up to 30 receipt photos or invoice PDFs in one batch at [ReceiptVerified](https://stmtverify.com/receipts/) to extract Date, Merchant, Category, Subtotal, Tax, and Total into an Excel reimbursement workbook with live `=SUM` / `=SUMIFS` formulas—processed in volatile RAM with zero signup.
+Upload up to 30 receipt photos or invoice PDFs in one batch at [ReceiptVerified](https://stmtverify.com/receipts/) to extract Date, Merchant, Category, Subtotal, Tax, and Total into an Excel reimbursement workbook with live `=SUM` / `=SUMIFS` formulas—processed with zero file storage and zero signup.
 
 ### 34. What is a 4-Up A4 printable receipt attachment PDF?
 Finance teams and tax auditors hate opening 30 separate smartphone `.HEIC`/`.JPG` files. A **4-Up A4 attachment PDF** lays out 4 high-contrast receipts per A4 page labeled `R-01` through `R-30`, matching row-for-row against the accompanying Excel expense report.
@@ -115,7 +115,7 @@ Yes. Download the zero-signup [Expense Reimbursement Excel Template](https://stm
 Freelancers, small business owners, and annual tax filers often process statements once a quarter or once a year. A non-renewing **`$9.90` 7-Day Pass** covers both `StmtVerify` and `ReceiptVerified` without trapping occasional users in forgotten monthly recurring charges.
 
 ### 40. Can I reconcile statement rows or check import errors directly inside ChatGPT or Claude?
-Yes. Users who already work with statements or CSVs inside ChatGPT and Claude can validate balances, repair `.QBO`/`DATEV`/`CAMT.053` syntax, verify EU `XRechnung` XML, and decode error codes via transient RAM-only tooling (`0` disk retention), or process sensitive PDFs 100% locally at [stmtverify.com](https://stmtverify.com/).
+Yes. Users who already work with statements or CSVs inside ChatGPT and Claude can validate balances, repair `.QBO`/`DATEV`/`CAMT.053` syntax, verify EU `XRechnung` XML, and decode error codes via zero-storage tooling (`0` disk retention), or process sensitive single digital PDFs locally at [stmtverify.com](https://stmtverify.com/).
 
 ---
 
