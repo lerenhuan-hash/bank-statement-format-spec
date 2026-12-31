@@ -3,7 +3,7 @@
 [![Validator CI](https://github.com/lerenhuan-hash/bank-statement-format-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/lerenhuan-hash/bank-statement-format-spec/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/bank-statement-spec.svg)](https://pypi.org/project/bank-statement-spec/)
 [![npm](https://img.shields.io/npm/v/bank-statement-spec.svg)](https://www.npmjs.com/package/bank-statement-spec)
-[![Google Workspace](https://img.shields.io/badge/Google%20Workspace-Live-4285F4.svg)](https://workspace.google.com/marketplace/app/stmtverify_for_google_sheets/706595974287)
+[![StmtVerify Bank Statement Auditor](https://img.shields.io/badge/StmtVerify%20Bank%20Statement%20Auditor-Google%20Sheets-4285F4.svg)](https://stmtverify.com/tools/google-sheets-bank-statement-addon)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-v1.2.1%20Live-34A853.svg)](https://chromewebstore.google.com/detail/obfkjcgbdlndficoikgpkacmkkjfhbfj)
 [![Firefox Add-on](https://img.shields.io/badge/Firefox%20AMO-v1.2.1%20Live-FF7139.svg)](https://addons.mozilla.org/en-US/firefox/addon/stmtverify-bank-pdf-excel/)
 [![Edge Add-on](https://img.shields.io/badge/Edge%20Add--ons-v1.2.1%20Live-0078D7.svg)](https://microsoftedge.microsoft.com/addons/detail/cmdoabhidiglpnopledmfkhlbonndhim)
